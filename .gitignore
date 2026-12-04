@@ -21,3 +21,6 @@ ci/_broken_test.MCP
 
 # WorkBuddy runtime data
 .workbuddy/
+
+# base64 chunk scratch (not needed)
+ci/chunks/
