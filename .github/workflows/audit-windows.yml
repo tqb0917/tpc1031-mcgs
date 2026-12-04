@@ -1,0 +1,24 @@
+name: Audit MCGS windows
+
+# Run on every push (and allow manual trigger from the Actions tab).
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: pip install -r ci/requirements.txt
+
+      - name: Audit 7 user windows
+        run: python ci/audit_windows.py "output/TPC1031_离心机监控.MCP"

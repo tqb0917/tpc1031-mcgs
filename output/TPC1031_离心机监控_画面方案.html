@@ -1,0 +1,212 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><title>TPC1031 离心机监控画面方案</title>
+<style>
+*{box-sizing:border-box;font-family:"Microsoft YaHei",sans-serif}
+body{background:#eef2f7;margin:0;padding:20px;color:#1f2937}
+.wrap{max-width:1080px;margin:0 auto}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.tabs button{border:1px solid #cbd5e1;background:#fff;color:#334155;padding:8px 14px;border-radius:6px;cursor:pointer}
+.tabs button:hover{background:#2563eb;color:#fff;border-color:#2563eb}
+.screen{width:1024px;height:600px;background:#f8fafc;margin:0 auto;border:2px solid #94a3b8;border-radius:8px;overflow:hidden;display:none;box-shadow:0 8px 24px rgba(15,23,42,.12)}
+.screen.active{display:block}
+header{height:52px;background:linear-gradient(90deg,#1e3a8a,#2563eb);color:#fff;display:flex;align-items:center;padding:0 18px;justify-content:space-between}
+.logo{font-size:14px;opacity:.9} .title{font-size:22px;font-weight:700;letter-spacing:2px} .clock{font-size:13px;opacity:.9}
+.content{height:500px;padding:14px;display:grid;grid-template-columns:1fr 240px;grid-template-rows:auto 1fr;gap:12px}
+.cards{grid-column:1/3;display:flex;gap:10px}
+.kpi{flex:1;background:#fff;border-radius:8px;padding:10px 14px;border-left:5px solid #3b82f6}
+.kpi.green{border-color:#16a34a} .kpi.cyan{border-color:#0891b2} .kpi.orange{border-color:#f59e0b} .kpi.purple{border-color:#7c3aed}
+.kpi-t{font-size:12px;color:#64748b} .kpi-v{font-size:24px;font-weight:700;margin-top:4px} .kpi-v small{font-size:12px;margin-left:4px;color:#64748b}
+.panel{background:#fff;border-radius:8px;padding:10px 12px;overflow:hidden}
+.panel h3,.side h3{margin:0 0 8px;font-size:14px;color:#0f172a}
+.side{background:#fff;border-radius:8px;padding:10px 12px;font-size:13px}
+.side ul{padding-left:18px;margin:4px 0} .side li{margin:5px 0;color:#475569}
+.alarm{margin-top:14px;background:#dcfce7;color:#166534;padding:8px;border-radius:6px}
+.tbl{width:100%;border-collapse:collapse;font-size:12px}
+.tbl th{background:#e2e8f0;text-align:left;padding:5px 6px;color:#334155}
+.tbl td{border-bottom:1px solid #eef2f7;padding:4px 6px}
+.tbl .var{color:#1d4ed8;font-family:Consolas,monospace} .tbl .val{font-weight:700;color:#0f172a}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px} .dot.normal{background:#22c55e} .dot.warn{background:#f59e0b}
+footer{height:34px;background:#e2e8f0;display:flex;align-items:center;justify-content:space-between;padding:0 18px;font-size:12px;color:#475569}
+</style></head><body><div class="wrap"><h2>MCGS TPC1031 画面方案（1024×600）</h2>
+<div class="tabs"><button onclick="show('overview')">总览</button>
+<button onclick="show('meter')">电表</button>
+<button onclick="show('tb')">天平</button>
+<button onclick="show('dry')">干燥</button>
+<button onclick="show('n2')">氮气</button>
+<button onclick="show('wz')">温控振动</button>
+<button onclick="show('ac')">交流电</button>
+<button onclick="show('chl')">冷水机</button></div><section class="screen" id="overview">
+      <header><div class="logo">TPC1031 · 离心机监控</div><div class="title">总览</div><div class="clock">2026-12-04 14:20:30</div></header>
+      <div class="content"><div class="cards"><div class="kpi green"><div class="kpi-t">冷水机运行 / 总数</div><div class="kpi-v">12 / 15<small>台</small></div></div><div class="kpi blue"><div class="kpi-t">电表总功率</div><div class="kpi-v">286.4<small>kW</small></div></div><div class="kpi cyan"><div class="kpi-t">氮气纯度</div><div class="kpi-v">99.92<small>%</small></div></div><div class="kpi purple"><div class="kpi-t">天平在线</div><div class="kpi-v">14 / 15<small>台</small></div></div><div class="kpi orange"><div class="kpi-t">干燥温度</div><div class="kpi-v">78.5<small>℃</small></div></div><div class="kpi green"><div class="kpi-t">通讯状态</div><div class="kpi-v">7 / 7<small>设备</small></div></div></div>
+        <div class="panel"><h3>关键变量一览</h3><table class="tbl"><thead><tr><th>变量名</th><th>类型</th><th>寄存器</th><th>程序地址</th><th>当前值</th><th>状态</th></tr></thead><tbody>
+<tr><td class="var">C1_iCtrl</td><td>16位 有符号二进制</td><td>V数据寄存器</td><td>3.14</td><td class="val">运行</td><td><span class="dot warn"></span>关注</td></tr>
+<tr><td class="var">C1_iRunState</td><td>16位 有符号二进制</td><td>V数据寄存器</td><td>3.44</td><td class="val">1</td><td><span class="dot normal"></span>正常</td></tr>
+<tr><td class="var">C1_iRunMode</td><td>16位 有符号二进制</td><td>V数据寄存器</td><td>3.74</td><td class="val">停止</td><td><span class="dot normal"></span>正常</td></tr>
+<tr><td class="var">C1_iCtrlMode</td><td>16位 有符号二进制</td><td>V数据寄存器</td><td>3.104</td><td class="val">0</td><td><span class="dot normal"></span>正常</td></tr>
+<tr><td class="var">C1_wState</td><td>16位 无符号二进制</td><td>V数据寄存器</td><td>3.134</td><td class="val">0</td><td><span class="dot normal"></span>正常</td></tr>
+<tr><td class="var">C1_rActualCtrlT</td><td>32位 浮点数</td><td>V数据寄存器</td><td>3.164</td><td class="val">77.5</td><td><span class="dot normal"></span>正常</td></tr>
+<tr><td class="var">C1_rSetOutT</td><td>32位 浮点数</td><td>V数据寄存器</td><td>3.224</td><td class="val">26.6</td><td><span class="dot normal"></span>正常</td></tr>
+<tr><td class="var">C1_rSetInT</td><td>32位 浮点数</td><td>V数据寄存器</td><td>3.284</td><td class="val">60.8</td><td><span class="dot warn"></span>关注</td></tr>
+<tr><td class="var">C1_iWaterPumpH</td><td>16位 有符号二进制</td><td>V数据寄存器</td><td>3.344</td><td class="val">931</td><td><span class="dot normal"></span>正常</td></tr>
+<tr><td class="var">C1_iCompRunH</td><td>16位 有符号二进制</td><td>V数据寄存器</td><td>3.374</td><td class="val">1</td><td><span class="dot normal"></span>正常</td></tr>
+<tr><td class="var">C1_iCompStarts</td><td>16位 有符号二进制</td><td>V数据寄存器</td><td>3.404</td><td class="val">38</td><td><span class="dot normal"></span>正常</td></tr>
+<tr><td class="var">C1_rCurPercent</td><td>32位 浮点数</td><td>V数据寄存器</td><td>3.434</td><td class="val">8.59</td><td><span class="dot normal"></span>正常</td></tr>
+</tbody></table></div>
+        <div class="side"><h3>系统状态</h3><ul><li>TPC1031Nt 1024×600</li><li>西门子 S7-1200 以太网</li><li>7 组设备 / 约 1800 变量</li><li>采集周期 1 s</li></ul><div class="alarm">当前无未确认报警</div></div></div>
+      <footer><span>设备：7 组西门子 S7-1200</span><span>分辨率 1024×600</span><span>MCGS Pro 3.3.6</span></footer>
+    </section>
+<section class="screen" id="meter">
+      <header><div class="logo">TPC1031 · 离心机监控</div><div class="title">电表</div><div class="clock">2026-12-04 14:20:30</div></header>
+      <div class="content"><div class="cards"><div class="kpi green"><div class="kpi-t">M 在线</div><div class="kpi-v">15<small>点</small></div></div><div class="kpi blue"><div class="kpi-t">正常</div><div class="kpi-v">387<small>点</small></div></div><div class="kpi orange"><div class="kpi-t">关注</div><div class="kpi-v">3<small>点</small></div></div><div class="kpi cyan"><div class="kpi-t">通讯</div><div class="kpi-v">OK<small></small></div></div></div>
+        <div class="panel"><h3>电表 — 变量监控</h3><table class="tbl"><thead><tr><th>变量名</th><th>类型</th><th>寄存器</th><th>程序地址</th><th>当前值</th><th>状态</th></tr></thead><tbody>
+<tr><td class="var">M1_Ua</td><td>32位 浮点数</td><td>V数据寄存器</td><td>6.18</td><td class="val">158.91</td><td><span class="dot warn"></span>关注</td></tr>
+<tr><td class="var">M1_Ub</td><td>32位 浮点数</td><td>V数据寄存器</td><td>6.78</td><td class="val">91.45</td><td><span class="dot normal"></span>正常</td></tr>
+<tr><td class="var">M1_Uc</td><td>32位 浮点数</td><td>V数据寄存器</td><td>6.138</td><td class="val">209.40</td><td><span class="dot normal"></span>正常</td></tr>
+<tr><td class="var">M1_Ia</td><td>32位 浮点数</td><td>V数据寄存器</td><td>6.198</td><td class="val">5.91</td><td><span class="dot normal"></span>正常</td></tr>
+<tr><td class="var">M1_Ib</td><td>32位 浮点数</td><td>V数据寄存器</td><td>6.258</td><td class="val">56.55</td><td><span class="dot normal"></span>正常</td></tr>
+<tr><td class="var">M1_Ic</td><td>32位 浮点数</td><td>V数据寄存器</td><td>6.318</td><td class="val">94.74</td><td><span class="dot normal"></span>正常</td></tr>
+<tr><td class="var">M1_PTotal</td><td>32位 浮点数</td><td>V数据寄存器</td><td>6.378</td><td class="val">64.1</td><td><span class="dot normal"></span>正常</td></tr>
+<tr><td class="var">M1_PA</td><td>32位 浮点数</td><td>V数据寄存器</td><td>6.438</td><td class="val">58.30</td><td><span class="dot warn"></span>关注</td></tr>
+<tr><td class="var">M1_PB</td><td>32位 浮点数</td><td>V数据寄存器</td><td>6.498</td><td class="val">6.19</td><td><span class="dot normal"></span>正常</td></tr>
+<tr><td class="var">M1_PC</td><td>32位 浮点数</td><td>V数据寄存器</td><td>6.558</td><td class="val">58.55</td><td><span class="dot normal"></span>正常</td></tr>
+<tr><td class="var">M1_QTotal</td><td>32位 浮点数</td><td>V数据寄存器</td><td>6.618</td><td class="val">23.5</td><td><span class="dot normal"></span>正常</td></tr>
+<tr><td class="var">M1_STotal</td><td>32位 浮点数</td><td>V数据寄存器</td><td>6.678</td><td class="val">35.5</td><td><span class="dot normal"></span>正常</td></tr>
+<tr><td class="var">M1_PFTotal</td><td>32位 浮点数</td><td>V数据寄存器</td><td>6.738</td><td class="val">59.0</td><td><span class="dot normal"></span>正常</td></tr>
+<tr><td class="var">M1_PFA</td><td>32位 浮点数</td><td>V数据寄存器</td><td>6.798</td><td class="val">13.32</td><td><span class="dot normal"></span>正常</td></tr>
+</tbody></table></div>
+        <div class="side"><h3>操作提示</h3><ul><li>点击变量行查看趋势</li><li>双击数值可下发设定</li><li>黄色状态表示接近报警限</li></ul><div class="alarm">报警记录：0 条未确认</div></div></div>
+      <footer><span>设备：7 组西门子 S7-1200</span><span>分辨率 1024×600</span><span>MCGS Pro 3.3.6</span></footer>
+    </section>
+<section class="screen" id="tb">
+      <header><div class="logo">TPC1031 · 离心机监控</div><div class="title">天平</div><div class="clock">2026-12-04 14:20:30</div></header>
+      <div class="content"><div class="cards"><div class="kpi green"><div class="kpi-t">TB 在线</div><div class="kpi-v">15<small>点</small></div></div><div class="kpi blue"><div class="kpi-t">正常</div><div class="kpi-v">237<small>点</small></div></div><div class="kpi orange"><div class="kpi-t">关注</div><div class="kpi-v">3<small>点</small></div></div><div class="kpi cyan"><div class="kpi-t">通讯</div><div class="kpi-v">OK<small></small></div></div></div>
+        <div class="panel"><h3>天平 — 变量监控</h3><table class="tbl"><thead><tr><th>变量名</th><th>类型</th><th>寄存器</th><th>程序地址</th><th>当前值</th><th>状态</th></tr></thead><tbody>
+<tr><td class="var">TB1_FreqOut</td><td>16位 有符号二进制</td><td>V数据寄存器</td><td>10.14</td><td class="val">429</td><td><span class="dot warn"></span>关注</td></tr>
+<tr><td class="var">TB2_FreqOut</td><td>16位 有符号二进制</td><td>V数据寄存器</td><td>10.16</td><td class="val">147</td><td><span class="dot normal"></span>正常</td></tr>
+<tr><td class="var">TB3_FreqOut</td><td>16位 有符号二进制</td><td>V数据寄存器</td><td>10.18</td><td class="val">553</td><td><span class="dot normal"></span>正常</td></tr>
+<tr><td class="var">TB4_FreqOut</td><td>16位 有符号二进制</td><td>V数据寄存器</td><td>10.20</td><td class="val">120</td><td><span class="dot normal"></span>正常</td></tr>
+<tr><td class="var">TB5_FreqOut</td><td>16位 有符号二进制</td><td>V数据寄存器</td><td>10.22</td><td class="val">584</td><td><span class="dot normal"></span>正常</td></tr>
+<tr><td class="var">TB6_FreqOut</td><td>16位 有符号二进制</td><td>V数据寄存器</td><td>10.24</td><td class="val">315</td><td><span class="dot normal"></span>正常</td></tr>
+<tr><td class="var">TB7_FreqOut</td><td>16位 有符号二进制</td><td>V数据寄存器</td><td>10.26</td><td class="val">573</td><td><span class="dot normal"></span>正常</td></tr>
+<tr><td class="var">TB8_FreqOut</td><td>16位 有符号二进制</td><td>V数据寄存器</td><td>10.28</td><td class="val">835</td><td><span class="dot warn"></span>关注</td></tr>
+<tr><td class="var">TB9_FreqOut</td><td>16位 有符号二进制</td><td>V数据寄存器</td><td>10.30</td><td class="val">698</td><td><span class="dot normal"></span>正常</td></tr>
+<tr><td class="var">TB10_FreqOut</td><td>16位 有符号二进制</td><td>V数据寄存器</td><td>10.32</td><td class="val">185</td><td><span class="dot normal"></span>正常</td></tr>
+<tr><td class="var">TB11_FreqOut</td><td>16位 有符号二进制</td><td>V数据寄存器</td><td>10.34</td><td class="val">105</td><td><span class="dot normal"></span>正常</td></tr>
+<tr><td class="var">TB12_FreqOut</td><td>16位 有符号二进制</td><td>V数据寄存器</td><td>10.36</td><td class="val">595</td><td><span class="dot normal"></span>正常</td></tr>
+<tr><td class="var">TB13_FreqOut</td><td>16位 有符号二进制</td><td>V数据寄存器</td><td>10.38</td><td class="val">584</td><td><span class="dot normal"></span>正常</td></tr>
+<tr><td class="var">TB14_FreqOut</td><td>16位 有符号二进制</td><td>V数据寄存器</td><td>10.40</td><td class="val">654</td><td><span class="dot normal"></span>正常</td></tr>
+</tbody></table></div>
+        <div class="side"><h3>操作提示</h3><ul><li>点击变量行查看趋势</li><li>双击数值可下发设定</li><li>黄色状态表示接近报警限</li></ul><div class="alarm">报警记录：0 条未确认</div></div></div>
+      <footer><span>设备：7 组西门子 S7-1200</span><span>分辨率 1024×600</span><span>MCGS Pro 3.3.6</span></footer>
+    </section>
+<section class="screen" id="dry">
+      <header><div class="logo">TPC1031 · 离心机监控</div><div class="title">干燥</div><div class="clock">2026-12-04 14:20:30</div></header>
+      <div class="content"><div class="cards"><div class="kpi green"><div class="kpi-t">DR 在线</div><div class="kpi-v">15<small>点</small></div></div><div class="kpi blue"><div class="kpi-t">正常</div><div class="kpi-v">162<small>点</small></div></div><div class="kpi orange"><div class="kpi-t">关注</div><div class="kpi-v">3<small>点</small></div></div><div class="kpi cyan"><div class="kpi-t">通讯</div><div class="kpi-v">OK<small></small></div></div></div>
+        <div class="panel"><h3>干燥 — 变量监控</h3><table class="tbl"><thead><tr><th>变量名</th><th>类型</th><th>寄存器</th><th>程序地址</th><th>当前值</th><th>状态</th></tr></thead><tbody>
+<tr><td class="var">DR1_InT</td><td>32位 浮点数</td><td>V数据寄存器</td><td>9.14</td><td class="val">33.2</td><td><span class="dot warn"></span>关注</td></tr>
+<tr><td class="var">DR2_InT</td><td>32位 浮点数</td><td>V数据寄存器</td><td>9.18</td><td class="val">26.8</td><td><span class="dot normal"></span>正常</td></tr>
+<tr><td class="var">DR3_InT</td><td>32位 浮点数</td><td>V数据寄存器</td><td>9.22</td><td class="val">69.8</td><td><span class="dot normal"></span>正常</td></tr>
+<tr><td class="var">DR4_InT</td><td>32位 浮点数</td><td>V数据寄存器</td><td>9.26</td><td class="val">59.5</td><td><span class="dot normal"></span>正常</td></tr>
+<tr><td class="var">DR5_InT</td><td>32位 浮点数</td><td>V数据寄存器</td><td>9.30</td><td class="val">63.3</td><td><span class="dot normal"></span>正常</td></tr>
+<tr><td class="var">DR6_InT</td><td>32位 浮点数</td><td>V数据寄存器</td><td>9.34</td><td class="val">54.7</td><td><span class="dot normal"></span>正常</td></tr>
+<tr><td class="var">DR7_InT</td><td>32位 浮点数</td><td>V数据寄存器</td><td>9.38</td><td class="val">57.2</td><td><span class="dot normal"></span>正常</td></tr>
+<tr><td class="var">DR8_InT</td><td>32位 浮点数</td><td>V数据寄存器</td><td>9.42</td><td class="val">74.4</td><td><span class="dot warn"></span>关注</td></tr>
+<tr><td class="var">DR9_InT</td><td>32位 浮点数</td><td>V数据寄存器</td><td>9.46</td><td class="val">52.6</td><td><span class="dot normal"></span>正常</td></tr>
+<tr><td class="var">DR10_InT</td><td>32位 浮点数</td><td>V数据寄存器</td><td>9.50</td><td class="val">84.6</td><td><span class="dot normal"></span>正常</td></tr>
+<tr><td class="var">DR11_InT</td><td>32位 浮点数</td><td>V数据寄存器</td><td>9.54</td><td class="val">45.3</td><td><span class="dot normal"></span>正常</td></tr>
+<tr><td class="var">DR12_InT</td><td>32位 浮点数</td><td>V数据寄存器</td><td>9.58</td><td class="val">37.4</td><td><span class="dot normal"></span>正常</td></tr>
+<tr><td class="var">DR13_InT</td><td>32位 浮点数</td><td>V数据寄存器</td><td>9.62</td><td class="val">32.6</td><td><span class="dot normal"></span>正常</td></tr>
+<tr><td class="var">DR14_InT</td><td>32位 浮点数</td><td>V数据寄存器</td><td>9.66</td><td class="val">74.6</td><td><span class="dot normal"></span>正常</td></tr>
+</tbody></table></div>
+        <div class="side"><h3>操作提示</h3><ul><li>点击变量行查看趋势</li><li>双击数值可下发设定</li><li>黄色状态表示接近报警限</li></ul><div class="alarm">报警记录：0 条未确认</div></div></div>
+      <footer><span>设备：7 组西门子 S7-1200</span><span>分辨率 1024×600</span><span>MCGS Pro 3.3.6</span></footer>
+    </section>
+<section class="screen" id="n2">
+      <header><div class="logo">TPC1031 · 离心机监控</div><div class="title">氮气</div><div class="clock">2026-12-04 14:20:30</div></header>
+      <div class="content"><div class="cards"><div class="kpi green"><div class="kpi-t">N2 在线</div><div class="kpi-v">15<small>点</small></div></div><div class="kpi blue"><div class="kpi-t">正常</div><div class="kpi-v">132<small>点</small></div></div><div class="kpi orange"><div class="kpi-t">关注</div><div class="kpi-v">3<small>点</small></div></div><div class="kpi cyan"><div class="kpi-t">通讯</div><div class="kpi-v">OK<small></small></div></div></div>
+        <div class="panel"><h3>氮气 — 变量监控</h3><table class="tbl"><thead><tr><th>变量名</th><th>类型</th><th>寄存器</th><th>程序地址</th><th>当前值</th><th>状态</th></tr></thead><tbody>
+<tr><td class="var">N21_Purity</td><td>32位 浮点数</td><td>V数据寄存器</td><td>8.14</td><td class="val">25.7</td><td><span class="dot warn"></span>关注</td></tr>
+<tr><td class="var">N22_Purity</td><td>32位 浮点数</td><td>V数据寄存器</td><td>8.18</td><td class="val">41.0</td><td><span class="dot normal"></span>正常</td></tr>
+<tr><td class="var">N23_Purity</td><td>32位 浮点数</td><td>V数据寄存器</td><td>8.22</td><td class="val">54.7</td><td><span class="dot normal"></span>正常</td></tr>
+<tr><td class="var">N24_Purity</td><td>32位 浮点数</td><td>V数据寄存器</td><td>8.26</td><td class="val">44.0</td><td><span class="dot normal"></span>正常</td></tr>
+<tr><td class="var">N25_Purity</td><td>32位 浮点数</td><td>V数据寄存器</td><td>8.30</td><td class="val">51.4</td><td><span class="dot normal"></span>正常</td></tr>
+<tr><td class="var">N26_Purity</td><td>32位 浮点数</td><td>V数据寄存器</td><td>8.34</td><td class="val">62.6</td><td><span class="dot normal"></span>正常</td></tr>
+<tr><td class="var">N27_Purity</td><td>32位 浮点数</td><td>V数据寄存器</td><td>8.38</td><td class="val">25.1</td><td><span class="dot normal"></span>正常</td></tr>
+<tr><td class="var">N28_Purity</td><td>32位 浮点数</td><td>V数据寄存器</td><td>8.42</td><td class="val">55.8</td><td><span class="dot warn"></span>关注</td></tr>
+<tr><td class="var">N29_Purity</td><td>32位 浮点数</td><td>V数据寄存器</td><td>8.46</td><td class="val">31.5</td><td><span class="dot normal"></span>正常</td></tr>
+<tr><td class="var">N210_Purity</td><td>32位 浮点数</td><td>V数据寄存器</td><td>8.50</td><td class="val">43.9</td><td><span class="dot normal"></span>正常</td></tr>
+<tr><td class="var">N211_Purity</td><td>32位 浮点数</td><td>V数据寄存器</td><td>8.54</td><td class="val">85.3</td><td><span class="dot normal"></span>正常</td></tr>
+<tr><td class="var">N212_Purity</td><td>32位 浮点数</td><td>V数据寄存器</td><td>8.58</td><td class="val">49.5</td><td><span class="dot normal"></span>正常</td></tr>
+<tr><td class="var">N213_Purity</td><td>32位 浮点数</td><td>V数据寄存器</td><td>8.62</td><td class="val">87.3</td><td><span class="dot normal"></span>正常</td></tr>
+<tr><td class="var">N214_Purity</td><td>32位 浮点数</td><td>V数据寄存器</td><td>8.66</td><td class="val">25.4</td><td><span class="dot normal"></span>正常</td></tr>
+</tbody></table></div>
+        <div class="side"><h3>操作提示</h3><ul><li>点击变量行查看趋势</li><li>双击数值可下发设定</li><li>黄色状态表示接近报警限</li></ul><div class="alarm">报警记录：0 条未确认</div></div></div>
+      <footer><span>设备：7 组西门子 S7-1200</span><span>分辨率 1024×600</span><span>MCGS Pro 3.3.6</span></footer>
+    </section>
+<section class="screen" id="wz">
+      <header><div class="logo">TPC1031 · 离心机监控</div><div class="title">温控振动</div><div class="clock">2026-12-04 14:20:30</div></header>
+      <div class="content"><div class="cards"><div class="kpi green"><div class="kpi-t">WZ 在线</div><div class="kpi-v">15<small>点</small></div></div><div class="kpi blue"><div class="kpi-t">正常</div><div class="kpi-v">177<small>点</small></div></div><div class="kpi orange"><div class="kpi-t">关注</div><div class="kpi-v">3<small>点</small></div></div><div class="kpi cyan"><div class="kpi-t">通讯</div><div class="kpi-v">OK<small></small></div></div></div>
+        <div class="panel"><h3>温控振动 — 变量监控</h3><table class="tbl"><thead><tr><th>变量名</th><th>类型</th><th>寄存器</th><th>程序地址</th><th>当前值</th><th>状态</th></tr></thead><tbody>
+<tr><td class="var">WZ1_Temp</td><td>32位 浮点数</td><td>V数据寄存器</td><td>1.14</td><td class="val">59.1</td><td><span class="dot warn"></span>关注</td></tr>
+<tr><td class="var">WZ1_VelX</td><td>32位 浮点数</td><td>V数据寄存器</td><td>1.74</td><td class="val">299.86</td><td><span class="dot normal"></span>正常</td></tr>
+<tr><td class="var">WZ1_VelY</td><td>32位 浮点数</td><td>V数据寄存器</td><td>1.134</td><td class="val">310.97</td><td><span class="dot normal"></span>正常</td></tr>
+<tr><td class="var">WZ1_VelZ</td><td>32位 浮点数</td><td>V数据寄存器</td><td>1.194</td><td class="val">129.25</td><td><span class="dot normal"></span>正常</td></tr>
+<tr><td class="var">WZ1_DispX</td><td>32位 浮点数</td><td>V数据寄存器</td><td>1.254</td><td class="val">35.02</td><td><span class="dot normal"></span>正常</td></tr>
+<tr><td class="var">WZ1_DispY</td><td>32位 浮点数</td><td>V数据寄存器</td><td>1.314</td><td class="val">49.67</td><td><span class="dot normal"></span>正常</td></tr>
+<tr><td class="var">WZ1_DispZ</td><td>32位 浮点数</td><td>V数据寄存器</td><td>1.374</td><td class="val">79.69</td><td><span class="dot normal"></span>正常</td></tr>
+<tr><td class="var">WZ1_Ver</td><td>16位 有符号二进制</td><td>V数据寄存器</td><td>1.434</td><td class="val">70</td><td><span class="dot warn"></span>关注</td></tr>
+<tr><td class="var">WZ1_AccX</td><td>32位 浮点数</td><td>V数据寄存器</td><td>1.464</td><td class="val">319.19</td><td><span class="dot normal"></span>正常</td></tr>
+<tr><td class="var">WZ1_AccY</td><td>32位 浮点数</td><td>V数据寄存器</td><td>1.524</td><td class="val">358.98</td><td><span class="dot normal"></span>正常</td></tr>
+<tr><td class="var">WZ1_AccZ</td><td>32位 浮点数</td><td>V数据寄存器</td><td>1.584</td><td class="val">180.16</td><td><span class="dot normal"></span>正常</td></tr>
+<tr><td class="var">WZ1_xOnline</td><td>通道的第00位</td><td>V数据寄存器</td><td>1.644</td><td class="val">0</td><td><span class="dot normal"></span>正常</td></tr>
+<tr><td class="var">WZ2_Temp</td><td>32位 浮点数</td><td>V数据寄存器</td><td>1.18</td><td class="val">24.2</td><td><span class="dot normal"></span>正常</td></tr>
+<tr><td class="var">WZ2_VelX</td><td>32位 浮点数</td><td>V数据寄存器</td><td>1.78</td><td class="val">266.57</td><td><span class="dot normal"></span>正常</td></tr>
+</tbody></table></div>
+        <div class="side"><h3>操作提示</h3><ul><li>点击变量行查看趋势</li><li>双击数值可下发设定</li><li>黄色状态表示接近报警限</li></ul><div class="alarm">报警记录：0 条未确认</div></div></div>
+      <footer><span>设备：7 组西门子 S7-1200</span><span>分辨率 1024×600</span><span>MCGS Pro 3.3.6</span></footer>
+    </section>
+<section class="screen" id="ac">
+      <header><div class="logo">TPC1031 · 离心机监控</div><div class="title">交流电</div><div class="clock">2026-12-04 14:20:30</div></header>
+      <div class="content"><div class="cards"><div class="kpi green"><div class="kpi-t">AC 在线</div><div class="kpi-v">15<small>点</small></div></div><div class="kpi blue"><div class="kpi-t">正常</div><div class="kpi-v">297<small>点</small></div></div><div class="kpi orange"><div class="kpi-t">关注</div><div class="kpi-v">3<small>点</small></div></div><div class="kpi cyan"><div class="kpi-t">通讯</div><div class="kpi-v">OK<small></small></div></div></div>
+        <div class="panel"><h3>交流电 — 变量监控</h3><table class="tbl"><thead><tr><th>变量名</th><th>类型</th><th>寄存器</th><th>程序地址</th><th>当前值</th><th>状态</th></tr></thead><tbody>
+<tr><td class="var">AC1_P2Dis</td><td>16位 有符号二进制</td><td>V数据寄存器</td><td>7.14</td><td class="val">662</td><td><span class="dot warn"></span>关注</td></tr>
+<tr><td class="var">AC2_P2Dis</td><td>16位 有符号二进制</td><td>V数据寄存器</td><td>7.16</td><td class="val">591</td><td><span class="dot normal"></span>正常</td></tr>
+<tr><td class="var">AC3_P2Dis</td><td>16位 有符号二进制</td><td>V数据寄存器</td><td>7.18</td><td class="val">697</td><td><span class="dot normal"></span>正常</td></tr>
+<tr><td class="var">AC4_P2Dis</td><td>16位 有符号二进制</td><td>V数据寄存器</td><td>7.20</td><td class="val">841</td><td><span class="dot normal"></span>正常</td></tr>
+<tr><td class="var">AC5_P2Dis</td><td>16位 有符号二进制</td><td>V数据寄存器</td><td>7.22</td><td class="val">456</td><td><span class="dot normal"></span>正常</td></tr>
+<tr><td class="var">AC6_P2Dis</td><td>16位 有符号二进制</td><td>V数据寄存器</td><td>7.24</td><td class="val">291</td><td><span class="dot normal"></span>正常</td></tr>
+<tr><td class="var">AC7_P2Dis</td><td>16位 有符号二进制</td><td>V数据寄存器</td><td>7.26</td><td class="val">733</td><td><span class="dot normal"></span>正常</td></tr>
+<tr><td class="var">AC8_P2Dis</td><td>16位 有符号二进制</td><td>V数据寄存器</td><td>7.28</td><td class="val">395</td><td><span class="dot warn"></span>关注</td></tr>
+<tr><td class="var">AC9_P2Dis</td><td>16位 有符号二进制</td><td>V数据寄存器</td><td>7.30</td><td class="val">908</td><td><span class="dot normal"></span>正常</td></tr>
+<tr><td class="var">AC10_P2Dis</td><td>16位 有符号二进制</td><td>V数据寄存器</td><td>7.32</td><td class="val">684</td><td><span class="dot normal"></span>正常</td></tr>
+<tr><td class="var">AC11_P2Dis</td><td>16位 有符号二进制</td><td>V数据寄存器</td><td>7.34</td><td class="val">355</td><td><span class="dot normal"></span>正常</td></tr>
+<tr><td class="var">AC12_P2Dis</td><td>16位 有符号二进制</td><td>V数据寄存器</td><td>7.36</td><td class="val">23</td><td><span class="dot normal"></span>正常</td></tr>
+<tr><td class="var">AC13_P2Dis</td><td>16位 有符号二进制</td><td>V数据寄存器</td><td>7.38</td><td class="val">963</td><td><span class="dot normal"></span>正常</td></tr>
+<tr><td class="var">AC14_P2Dis</td><td>16位 有符号二进制</td><td>V数据寄存器</td><td>7.40</td><td class="val">472</td><td><span class="dot normal"></span>正常</td></tr>
+</tbody></table></div>
+        <div class="side"><h3>操作提示</h3><ul><li>点击变量行查看趋势</li><li>双击数值可下发设定</li><li>黄色状态表示接近报警限</li></ul><div class="alarm">报警记录：0 条未确认</div></div></div>
+      <footer><span>设备：7 组西门子 S7-1200</span><span>分辨率 1024×600</span><span>MCGS Pro 3.3.6</span></footer>
+    </section>
+<section class="screen" id="chl">
+      <header><div class="logo">TPC1031 · 离心机监控</div><div class="title">冷水机</div><div class="clock">2026-12-04 14:20:30</div></header>
+      <div class="content"><div class="cards"><div class="kpi green"><div class="kpi-t">C 在线</div><div class="kpi-v">15<small>点</small></div></div><div class="kpi blue"><div class="kpi-t">正常</div><div class="kpi-v">397<small>点</small></div></div><div class="kpi orange"><div class="kpi-t">关注</div><div class="kpi-v">3<small>点</small></div></div><div class="kpi cyan"><div class="kpi-t">通讯</div><div class="kpi-v">OK<small></small></div></div></div>
+        <div class="panel"><h3>冷水机 — 变量监控</h3><table class="tbl"><thead><tr><th>变量名</th><th>类型</th><th>寄存器</th><th>程序地址</th><th>当前值</th><th>状态</th></tr></thead><tbody>
+<tr><td class="var">C1_iCtrl</td><td>16位 有符号二进制</td><td>V数据寄存器</td><td>3.14</td><td class="val">运行</td><td><span class="dot warn"></span>关注</td></tr>
+<tr><td class="var">C1_iRunState</td><td>16位 有符号二进制</td><td>V数据寄存器</td><td>3.44</td><td class="val">1</td><td><span class="dot normal"></span>正常</td></tr>
+<tr><td class="var">C1_iRunMode</td><td>16位 有符号二进制</td><td>V数据寄存器</td><td>3.74</td><td class="val">0</td><td><span class="dot normal"></span>正常</td></tr>
+<tr><td class="var">C1_iCtrlMode</td><td>16位 有符号二进制</td><td>V数据寄存器</td><td>3.104</td><td class="val">停止</td><td><span class="dot normal"></span>正常</td></tr>
+<tr><td class="var">C1_wState</td><td>16位 无符号二进制</td><td>V数据寄存器</td><td>3.134</td><td class="val">0</td><td><span class="dot normal"></span>正常</td></tr>
+<tr><td class="var">C1_rActualCtrlT</td><td>32位 浮点数</td><td>V数据寄存器</td><td>3.164</td><td class="val">35.3</td><td><span class="dot normal"></span>正常</td></tr>
+<tr><td class="var">C1_rSetOutT</td><td>32位 浮点数</td><td>V数据寄存器</td><td>3.224</td><td class="val">40.1</td><td><span class="dot normal"></span>正常</td></tr>
+<tr><td class="var">C1_rSetInT</td><td>32位 浮点数</td><td>V数据寄存器</td><td>3.284</td><td class="val">71.7</td><td><span class="dot warn"></span>关注</td></tr>
+<tr><td class="var">C1_iWaterPumpH</td><td>16位 有符号二进制</td><td>V数据寄存器</td><td>3.344</td><td class="val">407</td><td><span class="dot normal"></span>正常</td></tr>
+<tr><td class="var">C1_iCompRunH</td><td>16位 有符号二进制</td><td>V数据寄存器</td><td>3.374</td><td class="val">停止</td><td><span class="dot normal"></span>正常</td></tr>
+<tr><td class="var">C1_iCompStarts</td><td>16位 有符号二进制</td><td>V数据寄存器</td><td>3.404</td><td class="val">938</td><td><span class="dot normal"></span>正常</td></tr>
+<tr><td class="var">C1_rCurPercent</td><td>32位 浮点数</td><td>V数据寄存器</td><td>3.434</td><td class="val">87.14</td><td><span class="dot normal"></span>正常</td></tr>
+<tr><td class="var">C1_rPowPercent</td><td>32位 浮点数</td><td>V数据寄存器</td><td>3.494</td><td class="val">8.06</td><td><span class="dot normal"></span>正常</td></tr>
+<tr><td class="var">C1_rCondEWT</td><td>32位 浮点数</td><td>V数据寄存器</td><td>3.554</td><td class="val">51.4</td><td><span class="dot normal"></span>正常</td></tr>
+</tbody></table></div>
+        <div class="side"><h3>操作提示</h3><ul><li>点击变量行查看趋势</li><li>双击数值可下发设定</li><li>黄色状态表示接近报警限</li></ul><div class="alarm">报警记录：0 条未确认</div></div></div>
+      <footer><span>设备：7 组西门子 S7-1200</span><span>分辨率 1024×600</span><span>MCGS Pro 3.3.6</span></footer>
+    </section></div>
+<script>function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById(id).classList.add('active')}show('overview')</script>
+</body></html>
