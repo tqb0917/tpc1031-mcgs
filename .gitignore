@@ -3,8 +3,9 @@
 
 # Scratch extracted assets / intermediate binaries
 tmp_pdf/
-tools/_*.txt
-tools/_*.bin
+
+# One-off diagnostic/scratch scripts (kept locally, not versioned)
+tools/
 
 # DB lock files
 *.ldb
