@@ -1,0 +1,23 @@
+# GUI screenshots / scratch bitmaps
+*.bmp
+
+# Scratch extracted assets / intermediate binaries
+tmp_pdf/
+
+# One-off diagnostic/scratch scripts (kept locally, not versioned)
+tools/
+
+# DB lock files
+*.ldb
+
+# MCP backups (keep only the current project in VCS)
+*.MCP.bak*
+*.MCP.bak
+
+# Python cache
+__pycache__/
+*.pyc
+ci/_broken_test.MCP
+
+# WorkBuddy runtime data
+.workbuddy/
